@@ -1,4 +1,6 @@
-const { clerkClient } = require('@clerk/clerk-sdk-node');
+const { createClerkClient } = require('@clerk/clerk-sdk-node');
+
+const clerk = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY });
 
 module.exports = async (req, res, next) => {
     try {
@@ -8,12 +10,13 @@ module.exports = async (req, res, next) => {
             return res.status(401).json({ message: 'No token provided' });
         }
 
-        // Verify the token with Clerk
-        const payload = await clerkClient.verifyToken(token);
+        // ✅ Updated method — works with latest Clerk SDK
+        const payload = await clerk.verifyToken(token);
         req.userId = payload.sub;
         next();
 
     } catch (err) {
+        console.log('Auth error:', err.message);
         return res.status(401).json({ message: 'Invalid or expired token' });
     }
 };
